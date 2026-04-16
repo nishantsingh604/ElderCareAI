@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElderCare AI — Intelligent Companion Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 14c0-2.76 2.24-5 5-5s5 2.24 5 5-2.24 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">ElderCare <span>AI</span></div>
+        <div class="logo-sub">Intelligent Companion Platform · v3.0</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="patient-chip">
+      <div class="patient-avatar">MC</div>
+      <div>
+        <div class="patient-name">Margaret Chen</div>
+        <div class="patient-meta">74 · Vancouver, BC · High Risk Profile</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      Live Monitoring
+    </div>
+    <button class="sos-mini" onclick="triggerSOS()">🆘 SOS</button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <button class="nav-btn active" data-section="dashboard" onclick="showSection('dashboard', this)">
+    <span>⬛</span> Dashboard
+  </button>
+  <button class="nav-btn" data-section="health" onclick="showSection('health', this)">
+    <span>❤️</span> Health Monitor
+  </button>
+  <button class="nav-btn" data-section="chat" onclick="showSection('chat', this)">
+    <span>💬</span> ARIA Chat
+  </button>
+  <button class="nav-btn" data-section="agents" onclick="showSection('agents', this)">
+    <span>🤖</span> AI Council
+  </button>
+  <button class="nav-btn" data-section="rl" onclick="showSection('rl', this)">
+    <span>🧠</span> RL Agent
+  </button>
+  <button class="nav-btn" data-section="xai" onclick="showSection('xai', this)">
+    <span>🔍</span> Explainability
+  </button>
+  <button class="nav-btn" data-section="report" onclick="showSection('report', this)">
+    <span>📋</span> NLP Report
+  </button>
+  <button class="nav-btn" data-section="safety" onclick="showSection('safety', this)">
+    <span>🛡️</span> Safety & SOS
+  </button>
+  <button class="nav-btn" data-section="ethics" onclick="showSection('ethics', this)">
+    <span>⚖️</span> Ethics & EDI
+  </button>
+  <button class="nav-btn" data-section="devices" onclick="showSection('devices', this)">
+    <span>⌚</span> Devices & Scans
+  </button>
+</nav>
+
+<main class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<section id="dashboard" class="section active">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Good evening, Margaret</h1>
+      <p class="section-desc">Here's your health overview for today — <span id="dash-date">—</span></p>
+    </div>
+    <button class="btn btn-primary" onclick="refreshVitals()">↻ Refresh Vitals</button>
+  </div>
+
+  <div class="stat-row" id="statRow">
+    <div class="stat-card" id="stat-hr">
+      <div class="stat-icon">💓</div>
+      <div class="stat-val" id="d-hr">—</div>
+      <div class="stat-unit">bpm</div>
+      <div class="stat-label">Heart Rate</div>
+      <div class="stat-badge" id="d-hr-b">—</div>
+    </div>
+    <div class="stat-card" id="stat-spo2">
+      <div class="stat-icon">🫁</div>
+      <div class="stat-val" id="d-spo2">—</div>
+      <div class="stat-unit">%</div>
+      <div class="stat-label">SpO₂</div>
+      <div class="stat-badge" id="d-spo2-b">—</div>
+    </div>
+    <div class="stat-card" id="stat-bp">
+      <div class="stat-icon">🩺</div>
+      <div class="stat-val" id="d-bp">—</div>
+      <div class="stat-unit">mmHg</div>
+      <div class="stat-label">Blood Pressure</div>
+      <div class="stat-badge" id="d-bp-b">—</div>
+    </div>
+    <div class="stat-card" id="stat-glucose">
+      <div class="stat-icon">🩸</div>
+      <div class="stat-val" id="d-glucose">—</div>
+      <div class="stat-unit">mg/dL</div>
+      <div class="stat-label">Blood Glucose</div>
+      <div class="stat-badge" id="d-glucose-b">—</div>
+    </div>
+    <div class="stat-card" id="stat-steps">
+      <div class="stat-icon">👟</div>
+      <div class="stat-val" id="d-steps">—</div>
+      <div class="stat-unit">steps</div>
+      <div class="stat-label">Daily Steps</div>
+      <div class="stat-badge" id="d-steps-b">—</div>
+    </div>
+    <div class="stat-card" id="stat-hydration">
+      <div class="stat-icon">💧</div>
+      <div class="stat-val" id="d-hydration">—</div>
+      <div class="stat-unit">%</div>
+      <div class="stat-label">Hydration</div>
+      <div class="stat-badge" id="d-hyd-b">—</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card risk-card">
+      <div class="card-title">AI Risk Score</div>
+      <div class="risk-gauge-wrap">
+        <canvas id="riskGauge" width="200" height="120"></canvas>
+        <div class="risk-center">
+          <div class="risk-number" id="d-risk-num">—</div>
+          <div class="risk-label-sm" id="d-risk-lev">—</div>
+        </div>
+      </div>
+      <div class="risk-factors" id="riskFactors"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">7-Day Vitals Trend</div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Medications Today</div>
+      <div id="dashMeds"></div>
+      <div class="med-progress-wrap" style="margin-top:1rem">
+        <div class="prog-label"><span>Adherence</span><span id="medPct">—</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="medFill" style="background:var(--accent)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AI Insights & Alerts</div>
+      <div id="alertsList"></div>
+      <div class="ai-insight" id="aiInsight">
+        <div class="ai-insight-label">🤖 ARIA Recommendation</div>
+        <div class="ai-insight-text" id="aiInsightText">Loading AI analysis…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HEALTH MONITOR ===== -->
+<section id="health" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Health Monitor</h1>
+      <p class="section-desc">Real-time biometric tracking with AI anomaly detection</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="refreshVitals()">↻ Refresh</button>
+      <button class="btn btn-danger" onclick="simulateAbnormal()">⚠ Simulate Emergency</button>
+    </div>
+  </div>
+
+  <div class="g3" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-title">Cardiovascular</div>
+      <div class="vital-row">
+        <span>Heart Rate</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-hr">—</span>
+          <span class="badge" id="h-hr-b">—</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>Blood Pressure</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-bp">—</span>
+          <span class="badge" id="h-bp-b">—</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>SpO₂</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-spo2">—</span>
+          <span class="badge" id="h-spo2-b">—</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:140px;margin-top:1rem"><canvas id="hrMiniChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Metabolic</div>
+      <div class="vital-row">
+        <span>Blood Glucose</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-glucose">—</span>
+          <span class="badge" id="h-glucose-b">—</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>Temperature</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-temp">—</span>
+          <span class="badge" id="h-temp-b">—</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>Weight</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-weight">—</span>
+          <span class="badge bg-good">Stable</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:140px;margin-top:1rem"><canvas id="glucoseChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Activity & Wellness</div>
+      <div class="vital-row">
+        <span>Steps Today</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-steps">—</span>
+          <span class="badge" id="h-steps-b">—</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>Sleep Last Night</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-sleep">—</span>
+          <span class="badge bg-good">OK</span>
+        </div>
+      </div>
+      <div class="vital-row">
+        <span>Hydration</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="vital-val" id="h-hydration">—</span>
+          <span class="badge" id="h-hyd-b">—</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:140px;margin-top:1rem"><canvas id="activityChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">AI Anomaly Detection</div>
+      <div id="anomalyList">
+        <div class="empty-state">✅ No anomalies detected</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Risk Assessment</div>
+      <div id="healthRiskDetail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ARIA CHAT ===== -->
+<section id="chat" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">ARIA — AI Companion</h1>
+      <p class="section-desc">Emotionally intelligent conversational AI with real-time sentiment analysis</p>
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <div>
+      <div class="api-key-bar">
+        <span style="font-size:13px;color:#92400E;font-weight:500">🔑 Anthropic API Key</span>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-… (optional — uses Python AI without key)">
+        <button class="btn btn-outline" style="font-size:13px;padding:8px 14px" onclick="saveKey()">Save</button>
+        <span id="keyStatus" style="font-size:12px;color:#92400E"></span>
+      </div>
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="aria-avatar">🤖</div>
+          <div>
+            <div style="font-weight:500">ARIA</div>
+            <div style="font-size:12px;color:var(--text2)">AI Companion · <span class="live-dot" style="display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%;margin-right:3px"></span>Online</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg ai">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">Good evening, Margaret! 🌸 I've been keeping an eye on your health today. Your heart rate and oxygen levels look wonderful. I noticed your blood pressure is slightly elevated — remember to drink more water! Is there anything on your mind tonight?</div>
+          </div>
+        </div>
+        <div class="quick-pills" id="quickPills">
+          <button class="quick-pill" onclick="quickSend('How are my vitals today?')">How are my vitals?</button>
+          <button class="quick-pill" onclick="quickSend('I am feeling a little lonely')">Feeling lonely</button>
+          <button class="quick-pill" onclick="quickSend('Can we do a breathing exercise?')">Breathing exercise</button>
+          <button class="quick-pill" onclick="quickSend('What medications do I need tonight?')">Tonight\'s meds</button>
+          <button class="quick-pill" onclick="quickSend('Tell me a story')">Tell me a story</button>
+        </div>
+        <div class="chat-input-area">
+          <textarea id="chatInput" placeholder="Type a message…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-sidebar">
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-title">Emotion Meter</div>
+        <div class="emotion-meter" id="emotionMeter">
+          <div class="emotion-row"><span class="emo-label">😊 Happy</span><div class="emo-bar-wrap"><div class="emo-fill" id="em-happy" style="width:20%;background:#2D6A4F"></div></div><span class="emo-pct" id="ep-happy">20%</span></div>
+          <div class="emotion-row"><span class="emo-label">😢 Sad</span><div class="emo-bar-wrap"><div class="emo-fill" id="em-sad" style="width:5%;background:#1D4ED8"></div></div><span class="emo-pct" id="ep-sad">5%</span></div>
+          <div class="emotion-row"><span class="emo-label">😰 Anxious</span><div class="emo-bar-wrap"><div class="emo-fill" id="em-anxious" style="width:10%;background:#D97706"></div></div><span class="emo-pct" id="ep-anxious">10%</span></div>
+          <div class="emotion-row"><span class="emo-label">😤 Frustrated</span><div class="emo-bar-wrap"><div class="emo-fill" id="em-frustrated" style="width:5%;background:#C0392B"></div></div><span class="emo-pct" id="ep-frustrated">5%</span></div>
+          <div class="emotion-row"><span class="emo-label">😐 Neutral</span><div class="emo-bar-wrap"><div class="emo-fill" id="em-neutral" style="width:60%;background:#9B9590"></div></div><span class="emo-pct" id="ep-neutral">60%</span></div>
+        </div>
+        <div class="ai-insight" style="margin-top:1rem">
+          <div class="ai-insight-label">🧠 Sentiment Insight</div>
+          <div class="ai-insight-text" id="sentimentText">Waiting for conversation…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Conversation Stats</div>
+        <div class="vital-row"><span>Messages today</span><span id="msgCount">1</span></div>
+        <div class="vital-row"><span>Dominant mood</span><span id="dominantMood" class="badge bg-good">Neutral</span></div>
+        <div class="vital-row"><span>AI confidence</span><span id="aiConfidence">—</span></div>
+        <div class="vital-row"><span>Response source</span><span id="responseSource" class="badge bg-info">Python AI</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AI COUNCIL ===== -->
+<section id="agents" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Multi-Agent AI Council</h1>
+      <p class="section-desc">Three specialized Python AI agents analyze Margaret's data and reach a consensus</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="runCouncil()">▶ Run AI Council</button>
+      <button class="btn btn-outline" onclick="resetCouncil()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="agent-grid" id="agentGrid">
+    <div class="agent-card" id="ac-health">
+      <div class="agent-icon">🫀</div>
+      <div class="agent-name">Health Agent</div>
+      <div class="agent-role">Vitals · Risk · Medications</div>
+      <div class="agent-status badge bg-info" id="as-health">Standby</div>
+      <div class="agent-log" id="al-health">Waiting to analyze vitals…</div>
+    </div>
+    <div class="agent-card" id="ac-safety">
+      <div class="agent-icon">🛡️</div>
+      <div class="agent-name">Safety Agent</div>
+      <div class="agent-role">Fall Risk · Activity · Environment</div>
+      <div class="agent-status badge bg-info" id="as-safety">Standby</div>
+      <div class="agent-log" id="al-safety">Waiting to assess safety…</div>
+    </div>
+    <div class="agent-card" id="ac-social">
+      <div class="agent-icon">💙</div>
+      <div class="agent-name">Social Agent</div>
+      <div class="agent-role">Emotion · Isolation · Engagement</div>
+      <div class="agent-status badge bg-info" id="as-social">Standby</div>
+      <div class="agent-log" id="al-social">Waiting to analyze social patterns…</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Agent Execution Log</div>
+      <div class="agent-terminal" id="agentLog">> System ready. Press "Run AI Council" to begin.<br></div>
+    </div>
+    <div class="card" id="consensusCard" style="display:none">
+      <div class="card-title">Council Consensus</div>
+      <div id="consensusContent"></div>
+      <div class="consensus-votes" id="consensusVotes"></div>
+    </div>
+    <div class="card" id="noConsensusCard">
+      <div class="card-title">Council Consensus</div>
+      <div class="empty-state">🤖 Run the AI Council to generate a consensus report</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RL AGENT ===== -->
+<section id="rl" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Reinforcement Learning Agent</h1>
+      <p class="section-desc">Q-Learning agent optimizing medication reminder strategy — implemented in Python</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="stepRL()">▶ Next Step</button>
+      <button class="btn btn-outline" onclick="autoRunRL()" id="autoBtn">⚡ Auto Run</button>
+      <button class="btn btn-outline" onclick="resetRL()">↺ Reset Episode</button>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-title">Q-Learning State Machine</div>
+      <div class="rl-states" id="rlStates"></div>
+      <div class="ai-insight" style="margin-top:1rem">
+        <div class="ai-insight-label">🧠 Agent State</div>
+        <div class="ai-insight-text" id="rlAgentState">Press "Next Step" to begin the Q-Learning episode.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cumulative Reward <span class="badge bg-purple" id="rlEpisodeBadge">Episode 1</span></div>
+      <div class="chart-wrap"><canvas id="rlRewardChart"></canvas></div>
+      <div class="rl-stats">
+        <div class="rl-stat"><div class="rl-stat-val" id="rl-epsilon">0.300</div><div class="rl-stat-label">ε (Exploration)</div></div>
+        <div class="rl-stat"><div class="rl-stat-val" id="rl-total-r">0.00</div><div class="rl-stat-label">Total Reward</div></div>
+        <div class="rl-stat"><div class="rl-stat-val" id="rl-adherence">60%</div><div class="rl-stat-label">Est. Adherence</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Q-Value Table <span style="font-size:12px;color:var(--text2);font-weight:400">(higher = better action for state)</span></div>
+    <div style="overflow-x:auto">
+      <table class="q-table" id="qTable">
+        <thead>
+          <tr><th>State</th><th>Remind Early</th><th>Remind On-Time</th><th>Gentle Nudge</th><th>Skip</th></tr>
+        </thead>
+        <tbody id="qTableBody">
+          <tr><td>Morning</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Noon</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Afternoon</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Evening</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EXPLAINABILITY ===== -->
+<section id="xai" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Explainable AI (XAI)</h1>
+      <p class="section-desc">SHAP-style feature attribution — understanding why the AI made each decision</p>
+    </div>
+    <button class="btn btn-primary" onclick="loadXAI()">↻ Explain Current Risk</button>
+  </div>
+
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-title">Feature Importance (SHAP Values)</div>
+      <div class="chart-wrap"><canvas id="shapChart"></canvas></div>
+      <div style="font-size:13px;color:var(--text2);margin-top:8px">Positive SHAP = increases risk · Negative = decreases risk</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Decision Pipeline</div>
+      <div id="xaiPipeline"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Model Comparison — Rule-Based vs ML vs LLM</div>
+    <div class="model-grid">
+      <div class="model-col">
+        <div class="model-name">📋 Rule-Based Expert System</div>
+        <div class="model-type">Traditional AI · If-Then Logic</div>
+        <div class="model-bar-row"><span>Accuracy</span><div class="model-bar-wrap"><div class="model-bar" style="width:74%;background:var(--warn)"></div></div><span>74%</span></div>
+        <div class="model-bar-row"><span>Interpretability</span><div class="model-bar-wrap"><div class="model-bar" style="width:100%;background:var(--accent)"></div></div><span>100%</span></div>
+        <div class="model-bar-row"><span>Personalization</span><div class="model-bar-wrap"><div class="model-bar" style="width:20%;background:var(--danger)"></div></div><span>Low</span></div>
+      </div>
+      <div class="model-col winner">
+        <div class="model-name">🧠 ML Risk Model (LSTM)</div>
+        <div class="model-type">Deep Learning · Temporal · Recommended</div>
+        <div class="model-bar-row"><span>Accuracy</span><div class="model-bar-wrap"><div class="model-bar" style="width:91%;background:var(--accent)"></div></div><span>91%</span></div>
+        <div class="model-bar-row"><span>Interpretability</span><div class="model-bar-wrap"><div class="model-bar" style="width:60%;background:var(--warn)"></div></div><span>60%</span></div>
+        <div class="model-bar-row"><span>Personalization</span><div class="model-bar-wrap"><div class="model-bar" style="width:90%;background:var(--accent)"></div></div><span>High</span></div>
+      </div>
+      <div class="model-col">
+        <div class="model-name">🤖 LLM (Claude/GPT)</div>
+        <div class="model-type">Generative AI · Conversational</div>
+        <div class="model-bar-row"><span>Accuracy</span><div class="model-bar-wrap"><div class="model-bar" style="width:85%;background:var(--info)"></div></div><span>85%</span></div>
+        <div class="model-bar-row"><span>Interpretability</span><div class="model-bar-wrap"><div class="model-bar" style="width:45%;background:var(--warn)"></div></div><span>45%</span></div>
+        <div class="model-bar-row"><span>Personalization</span><div class="model-bar-wrap"><div class="model-bar" style="width:95%;background:var(--info)"></div></div><span>Very High</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NLP REPORT ===== -->
+<section id="report" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">NLP Health Report Generator</h1>
+      <p class="section-desc">Python AI synthesizes a day's data into natural language summaries</p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem">
+    <button class="btn btn-primary" onclick="genReport('patient')">📋 Patient Report</button>
+    <button class="btn btn-outline" onclick="genReport('caregiver')">👨‍⚕️ Caregiver Report</button>
+    <button class="btn btn-outline" onclick="genReport('brief')">⚡ Quick Summary</button>
+    <div class="badge bg-info" id="reportStatus" style="padding:10px 16px;font-size:13px">No report generated</div>
+  </div>
+
+  <div id="reportOutput" style="display:none">
+    <div class="report-block">
+      <div class="report-block-title">📋 Summary</div>
+      <div id="rep-summary" style="line-height:1.8;font-size:15px"></div>
+    </div>
+    <div class="g2">
+      <div class="report-block">
+        <div class="report-block-title">⚠️ Action Items</div>
+        <ul id="rep-concerns" style="padding-left:1.2rem;line-height:2"></ul>
+      </div>
+      <div class="report-block">
+        <div class="report-block-title">📅 Timeline</div>
+        <div id="rep-timeline"></div>
+      </div>
+    </div>
+    <div class="report-block">
+      <div class="report-block-title">🔮 Tomorrow's Predictions</div>
+      <ul id="rep-predictions" style="padding-left:1.2rem;line-height:2"></ul>
+    </div>
+  </div>
+
+  <div id="reportLoading" style="display:none;text-align:center;padding:4rem;color:var(--text2)">
+    <div style="font-size:52px;margin-bottom:1rem;animation:pulse 1.5s infinite">🤖</div>
+    <div style="font-size:16px;font-weight:500">Python AI is generating your report…</div>
+  </div>
+</section>
+
+<!-- ===== SAFETY ===== -->
+<section id="safety" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Safety & Emergency Response</h1>
+      <p class="section-desc">SOS system, fall detection, and emergency contact management</p>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card" style="text-align:center">
+      <div class="card-title">Emergency SOS</div>
+      <button class="sos-big" onclick="triggerSOS()">
+        🆘<br>SOS
+        <div style="font-size:14px;margin-top:4px">Press for Emergency</div>
+      </button>
+      <div style="font-size:13px;color:var(--text2)">Triggers 10-second countdown before alerting emergency contacts and services.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Emergency Contacts</div>
+      <div id="emergencyContacts"></div>
+    </div>
+  </div>
+
+  <div class="g3" style="margin-top:1.5rem">
+    <div class="card">
+      <div class="card-title">Fall Risk Assessment</div>
+      <div class="risk-meter">
+        <div class="risk-meter-fill" id="fallRiskFill" style="width:12%"></div>
+      </div>
+      <div style="font-size:24px;font-weight:300;font-family:'Fraunces',serif;margin:8px 0" id="fallRiskPct">12%</div>
+      <div style="font-size:13px;color:var(--text2)">Fall probability based on activity, gait, and environmental factors</div>
+      <div class="ai-insight" style="margin-top:1rem">
+        <div class="ai-insight-label">🤖 AI Assessment</div>
+        <div class="ai-insight-text">Low fall risk today. Steps below goal — encourage evening walk. Bathroom handrails confirmed.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Safety Events</div>
+      <div class="timeline" id="safetyTimeline">
+        <div class="tl-entry"><div class="tl-time">Today</div><div class="tl-body">✅ Normal movement patterns</div></div>
+        <div class="tl-entry"><div class="tl-time">2 days ago</div><div class="tl-body">⚠️ Gait anomaly detected — resolved</div></div>
+        <div class="tl-entry"><div class="tl-time">1 week ago</div><div class="tl-body">✅ Monthly safety check completed</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Home Sensor Status</div>
+      <div class="sensor-grid">
+        <div class="sensor-item good"><span>🚪</span> Front Door — Closed</div>
+        <div class="sensor-item good"><span>🔥</span> Smoke Alarm — Active</div>
+        <div class="sensor-item good"><span>🛁</span> Bathroom Sensor — Online</div>
+        <div class="sensor-item warn"><span>🌡️</span> Room Temp — 21°C (low)</div>
+        <div class="sensor-item good"><span>💡</span> Night Lights — Active</div>
+        <div class="sensor-item good"><span>📶</span> WiFi — Connected</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ETHICS ===== -->
+<section id="ethics" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Ethics, EDI & Human-Centered AI</h1>
+      <p class="section-desc">Transparency framework, bias analysis, and responsible AI design principles</p>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-title">EDI Scorecard</div>
+      <div id="ediScorecard"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Transparency Principles</div>
+      <div id="transparencyPrinciples"></div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">Privacy & Data Rights</div>
+      <div id="privacyItems"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bias Mitigation</div>
+      <div id="biasItems"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sustainability</div>
+      <div id="sustainItems"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DEVICES & SCANS ===== -->
+<section id="devices" class="section">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Devices &amp; Health Scans</h1>
+      <p class="section-desc">Connect wearables, sync live biometrics, and run AI-powered health scans</p>
+    </div>
+    <button class="btn btn-primary" onclick="openAddDevice()">+ Add Device</button>
+  </div>
+
+  <!-- CONNECTED DEVICES -->
+  <div class="card-title" style="margin-bottom:.75rem">Connected Devices</div>
+  <div id="deviceList" style="margin-bottom:2rem"></div>
+
+  <!-- DEVICE LIVE FEED -->
+  <div id="deviceFeedSection" style="display:none;margin-bottom:2rem">
+    <div class="card-title" style="margin-bottom:.75rem">Live Device Feed — <span id="activeFeedDevice">—</span></div>
+    <div class="device-feed-grid" id="deviceFeedGrid"></div>
+  </div>
+
+  <!-- AI HEALTH SCANS -->
+  <div class="card-title" style="margin-bottom:.75rem">AI Health Scans</div>
+  <div class="scan-grid">
+
+    <!-- Face Scan -->
+    <div class="scan-card" id="scanCard-face">
+      <div class="scan-icon">🧑‍⚕️</div>
+      <div class="scan-name">Face Health Analysis</div>
+      <div class="scan-desc">AI detects signs of anaemia, jaundice, fatigue, stress, and skin conditions from a facial scan using computer vision heuristics.</div>
+      <div class="scan-tags"><span class="badge bg-purple">Vision AI</span><span class="badge bg-info">Non-invasive</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="openFaceScan()">▶ Start Face Scan</button>
+      <div class="scan-result" id="faceResult" style="display:none"></div>
+    </div>
+
+    <!-- Gait Analysis -->
+    <div class="scan-card" id="scanCard-gait">
+      <div class="scan-icon">🚶</div>
+      <div class="scan-name">Gait &amp; Posture Analysis</div>
+      <div class="scan-desc">Uses accelerometer data from connected wearable to detect gait irregularities, fall risk patterns, and posture deterioration.</div>
+      <div class="scan-tags"><span class="badge bg-warn">Motion AI</span><span class="badge bg-info">Wearable</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="runScan('gait')">▶ Run Gait Analysis</button>
+      <div class="scan-result" id="gaitResult" style="display:none"></div>
+    </div>
+
+    <!-- Voice Analysis -->
+    <div class="scan-card" id="scanCard-voice">
+      <div class="scan-icon">🎙️</div>
+      <div class="scan-name">Voice Health Screening</div>
+      <div class="scan-desc">Analyses vocal biomarkers — tremor, breathiness, speech rate — to detect early indicators of Parkinson's, cognitive decline, or depression.</div>
+      <div class="scan-tags"><span class="badge bg-accent">Audio AI</span><span class="badge bg-info">Passive</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="runScan('voice')">▶ Start Voice Screen</button>
+      <div class="scan-result" id="voiceResult" style="display:none"></div>
+    </div>
+
+    <!-- Sleep Pattern -->
+    <div class="scan-card" id="scanCard-sleep">
+      <div class="scan-icon">😴</div>
+      <div class="scan-name">Sleep Pattern Analysis</div>
+      <div class="scan-desc">Synthesizes wearable motion and HR data to classify sleep stages (REM/deep/light), detect apnea indicators, and score sleep quality.</div>
+      <div class="scan-tags"><span class="badge bg-purple">Sleep AI</span><span class="badge bg-good">Overnight</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="runScan('sleep')">▶ Analyze Last Night</button>
+      <div class="scan-result" id="sleepResult" style="display:none"></div>
+    </div>
+
+    <!-- Blood O2 Trend -->
+    <div class="scan-card" id="scanCard-spo2">
+      <div class="scan-icon">🩸</div>
+      <div class="scan-name">SpO₂ Trend &amp; Anomaly</div>
+      <div class="scan-desc">Deep analysis of 24-hour SpO₂ readings from wearable pulse oximeter — identifies nocturnal desaturation events and trend anomalies.</div>
+      <div class="scan-tags"><span class="badge bg-danger">Critical AI</span><span class="badge bg-info">Wearable</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="runScan('spo2')">▶ Analyse SpO₂ Trend</button>
+      <div class="scan-result" id="spo2Result" style="display:none"></div>
+    </div>
+
+    <!-- Stress & HRV -->
+    <div class="scan-card" id="scanCard-hrv">
+      <div class="scan-icon">💆</div>
+      <div class="scan-name">Stress &amp; HRV Analysis</div>
+      <div class="scan-desc">Computes Heart Rate Variability (HRV) from wearable ECG data to quantify autonomic stress response and recovery score.</div>
+      <div class="scan-tags"><span class="badge bg-warn">HRV AI</span><span class="badge bg-info">ECG</span></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="runScan('hrv')">▶ Check HRV &amp; Stress</button>
+      <div class="scan-result" id="hrvResult" style="display:none"></div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ADD DEVICE MODAL -->
+<div class="modal-overlay" id="addDeviceModal">
+  <div class="modal" style="max-width:560px;text-align:left">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+      <h2 style="font-family:'Fraunces',serif;font-weight:400">Add a Device</h2>
+      <button class="btn btn-outline" style="padding:6px 12px;font-size:13px" onclick="closeAddDevice()">✕ Close</button>
+    </div>
+
+    <!-- Step 1: Choose category -->
+    <div id="deviceStep1">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:1.25rem">Choose the type of device to connect:</p>
+      <div class="device-type-grid">
+        <div class="device-type-card" onclick="selectDeviceType('smartwatch')">
+          <div class="dt-icon">⌚</div>
+          <div class="dt-name">Smartwatch</div>
+          <div class="dt-sub">Apple Watch, Samsung Galaxy Watch, Garmin, Fitbit</div>
+        </div>
+        <div class="device-type-card" onclick="selectDeviceType('band')">
+          <div class="dt-icon">📿</div>
+          <div class="dt-name">Fitness Band</div>
+          <div class="dt-sub">Mi Band, Fitbit Charge, Huawei Band, Whoop</div>
+        </div>
+        <div class="device-type-card" onclick="selectDeviceType('patch')">
+          <div class="dt-icon">🩹</div>
+          <div class="dt-name">Medical Patch</div>
+          <div class="dt-sub">CGM patch, ECG patch, Temperature patch</div>
+        </div>
+        <div class="device-type-card" onclick="selectDeviceType('oximeter')">
+          <div class="dt-icon">🫁</div>
+          <div class="dt-name">Pulse Oximeter</div>
+          <div class="dt-sub">Fingertip SpO₂, Continuous wrist oximeter</div>
+        </div>
+        <div class="device-type-card" onclick="selectDeviceType('bp_monitor')">
+          <div class="dt-icon">🩺</div>
+          <div class="dt-name">BP Monitor</div>
+          <div class="dt-sub">Omron, Withings, A&amp;D Medical, iHealth</div>
+        </div>
+        <div class="device-type-card" onclick="selectDeviceType('scale')">
+          <div class="dt-icon">⚖️</div>
+          <div class="dt-name">Smart Scale</div>
+          <div class="dt-sub">Withings Body+, Fitbit Aria, Garmin Index</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Pick model + pair -->
+    <div id="deviceStep2" style="display:none">
+      <button class="btn btn-outline" style="font-size:12px;padding:6px 12px;margin-bottom:1rem" onclick="backToStep1()">← Back</button>
+      <div class="card-title" id="deviceStep2Title">Select Model</div>
+      <div id="deviceModelList" style="margin-bottom:1rem"></div>
+
+      <div id="pairingBox" style="display:none">
+        <div class="card-title" style="margin-top:1.25rem">Pairing</div>
+        <div class="pairing-animation" id="pairingAnim">
+          <div class="pair-ring"></div>
+          <div class="pair-icon" id="pairIcon">⌚</div>
+        </div>
+        <div style="text-align:center;font-size:14px;color:var(--text2)" id="pairingStatus">Scanning for devices…</div>
+        <div style="text-align:center;margin-top:1rem">
+          <button class="btn btn-primary" id="confirmPairBtn" style="display:none" onclick="confirmPair()">✓ Connect Device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FACE SCAN MODAL -->
+<div class="modal-overlay" id="faceScanModal">
+  <div class="modal" style="max-width:540px;text-align:left">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <h2 style="font-family:'Fraunces',serif;font-weight:400">Face Health Scan</h2>
+      <button class="btn btn-outline" style="padding:6px 12px;font-size:13px" onclick="closeFaceScan()">✕</button>
+    </div>
+
+    <div id="faceStep-camera">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">The AI will analyse your face for visible health indicators: skin colour (anaemia, jaundice), eye health, facial symmetry, and signs of fatigue or stress.</p>
+      <div class="face-scan-box" id="faceScanBox">
+        <video id="faceVideo" autoplay playsinline style="display:none;width:100%;border-radius:10px"></video>
+        <canvas id="faceCanvas" style="display:none;width:100%;border-radius:10px"></canvas>
+        <div class="face-placeholder" id="facePlaceholder">
+          <div style="font-size:56px">🧑‍⚕️</div>
+          <div style="font-size:14px;color:var(--text2);margin-top:8px">Camera preview will appear here</div>
+        </div>
+        <div class="face-scan-overlay" id="faceScanOverlay" style="display:none">
+          <div class="face-scan-line"></div>
+          <div class="face-oval"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:1rem">
+        <button class="btn btn-primary" style="flex:1" id="startCamBtn" onclick="startFaceCamera()">📷 Enable Camera</button>
+        <button class="btn btn-outline" style="flex:1" id="captureBtn" onclick="captureFace()" disabled>🔬 Analyse Face</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px">⚠ This is a demo simulation. No image data is stored or transmitted.</div>
+    </div>
+
+    <div id="faceStep-result" style="display:none">
+      <div id="faceScanResultContent"></div>
+      <button class="btn btn-outline" style="width:100%;margin-top:1rem" onclick="resetFaceScan()">↺ Scan Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOS MODAL -->
+<div class="modal-overlay" id="sosModal">
+  <div class="modal">
+    <div style="font-size:64px">🆘</div>
+    <h2 style="margin:1rem 0 0.5rem">Emergency Alert</h2>
+    <p style="color:var(--text2);margin-bottom:1.5rem">Contacting emergency services and James Chen in <strong id="sosCountdown">10</strong> seconds</p>
+    <div class="countdown-ring">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="35" fill="none" stroke="var(--surface2)" stroke-width="6"/>
+        <circle cx="40" cy="40" r="35" fill="none" stroke="var(--danger)" stroke-width="6"
+          stroke-dasharray="220" stroke-dashoffset="0" id="countdownCircle" stroke-linecap="round"
+          transform="rotate(-90 40 40)"/>
+      </svg>
+      <div class="countdown-num" id="countdownNum">10</div>
+    </div>
+    <button class="btn btn-outline" style="margin-top:1.5rem;width:100%" onclick="cancelSOS()">Cancel — I'm OK</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="sosAlertedModal">
+  <div class="modal">
+    <div style="font-size:64px">✅</div>
+    <h2 style="margin:1rem 0 0.5rem">Help is on the way</h2>
+    <p style="color:var(--text2);margin-bottom:1.5rem">James Chen and Dr. Patel have been notified. Emergency services alerted.</p>
+    <button class="btn btn-primary" style="width:100%" onclick="document.getElementById('sosAlertedModal').classList.remove('show')">OK</button>
+  </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
